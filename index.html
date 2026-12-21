@@ -1,29 +1,79 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>大鍋法面 3D現況モデル</title>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
-  <style>
-    body { margin: 0; background: #f6f8f7; color: #263832;
-      font-family: "Yu Gothic", sans-serif; }
-    main { max-width: 1080px; margin: auto; padding: 16px; }
-    h1 { font-size: clamp(20px, 5vw, 28px); margin: 12px 0; }
-    p { line-height: 1.6; font-size: 14px; }
-    model-viewer { width: 100%; height: min(68vh, 700px);
-      min-height: 300px; background: #e8eeeb; border-radius: 8px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLOPE GUARDIAN｜大鍋法面</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--navy:#1a2340;--deep:#10182a;--wine:#8b2035;--muted:#c3cadd}
+body{margin:0;background:var(--deep);color:#fff;font-family:"Yu Gothic",system-ui,sans-serif}
+header{background:var(--navy);border-bottom:3px solid var(--wine)}
+.wrap{width:min(1120px,100%);margin:auto;padding:16px}
+.brand{font-size:clamp(16px,4.5vw,23px);font-weight:700;letter-spacing:.13em}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+h1{font-size:clamp(20px,5vw,30px);margin:0 0 8px}
+.viewer{position:relative;border:1px solid #414d68;border-radius:10px;overflow:hidden}
+model-viewer{display:block;width:100%;height:clamp(320px,62svh,690px);background:#e8eeeb}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{background:var(--wine);color:#fff;border:1px solid #a65565;border-radius:6px;padding:9px 14px;min-height:44px;font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.status{position:absolute;top:10px;left:10px;right:10px;width:fit-content;max-width:calc(100% - 20px);margin:0;padding:8px 10px;border-radius:6px;background:var(--deep);font-size:13px;pointer-events:none}
+p{font-size:14px;line-height:1.6;margin:0 0 12px}
+footer{border-top:1px solid #414d68;color:var(--muted);font-size:13px}
+</style>
 </head>
 <body>
-  <main>
-    <h1>大鍋法面 3D現況モデル</h1>
-    <p>ドラッグで回転、指2本またはマウスホイールで拡大・縮小できます。</p>
-    <model-viewer src="./oonabe_web_light.glb"
-      alt="大鍋法面の現況を示す3Dモデル"
-      camera-controls touch-action="pan-y"
-      environment-image="neutral"></model-viewer>
-    <p>現況確認用の軽量モデル（約25 MB）です。測量や正式数量の算出には使用しません。</p>
-  </main>
+<header><div class="wrap"><div class="brand">SLOPE GUARDIAN</div><div class="sub">斜面診断システム｜3Dモデル確認</div></div></header>
+<main class="wrap">
+<h1>大鍋法面 3D現況モデル</h1>
+<p>ドラッグで回転。指2本またはマウスホイールで拡大・縮小できます。</p>
+<div class="viewer">
+  <model-viewer id="slope" src="./oonabe_web_light.glb"
+    alt="大鍋法面の現況を示す3Dモデル"
+    loading="eager" camera-controls touch-action="pan-y"
+    environment-image="neutral"></model-viewer>
+  <p class="status" id="status" role="status">3Dモデルを読み込み中（約25 MB）</p>
+</div>
+<div class="tools">
+  <button id="rotate" type="button" aria-pressed="false" disabled>自動回転：オフ</button>
+  <button id="reset" type="button" disabled>最初の視点に戻す</button>
+</div>
+<p>現況確認用のモデルです。測量や正式数量の算出には使用しません。</p>
+</main>
+<footer><div class="wrap">株式会社アイビック ／ UAV撮影・Metashape解析</div></footer>
+<script>
+const model = document.querySelector('#slope');
+const status = document.querySelector('#status');
+const rotate = document.querySelector('#rotate');
+const reset = document.querySelector('#reset');
+let initial;
+function setRotation(on) {
+  model.autoRotate = on;
+  rotate.setAttribute('aria-pressed', String(on));
+  rotate.textContent = on ? '自動回転：オン' : '自動回転：オフ';
+}
+model.addEventListener('load', () => {
+  initial = [model.getCameraOrbit().toString(), model.getCameraTarget().toString(), model.getFieldOfView() + 'deg'];
+  status.hidden = true;
+  rotate.disabled = reset.disabled = false;
+});
+model.addEventListener('error', () => {
+  status.hidden = false;
+  status.textContent = 'モデルを読み込めませんでした。通信を確認し、ページを更新してください。';
+});
+rotate.addEventListener('click', () => setRotation(!model.autoRotate));
+reset.addEventListener('click', () => {
+  if (!initial) return;
+  setRotation(false);
+  model.cameraOrbit = initial[0];
+  model.cameraTarget = initial[1];
+  model.fieldOfView = initial[2];
+  model.resetTurntableRotation();
+  model.jumpCameraToGoal();
+});
+</script>
 </body>
 </html>
