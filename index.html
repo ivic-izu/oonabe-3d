@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>大鍋法面 3D現況モデル</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+  <style>
+    body { margin: 0; background: #f6f8f7; color: #263832;
+      font-family: "Yu Gothic", sans-serif; }
+    main { max-width: 1080px; margin: auto; padding: 16px; }
+    h1 { font-size: clamp(20px, 5vw, 28px); margin: 12px 0; }
+    p { line-height: 1.6; font-size: 14px; }
+    model-viewer { width: 100%; height: min(68vh, 700px);
+      min-height: 300px; background: #e8eeeb; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>大鍋法面 3D現況モデル</h1>
+    <p>ドラッグで回転、指2本またはマウスホイールで拡大・縮小できます。</p>
+    <model-viewer src="./oonabe_web_light.glb"
+      alt="大鍋法面の現況を示す3Dモデル"
+      camera-controls touch-action="pan-y"
+      environment-image="neutral"></model-viewer>
+    <p>現況確認用の軽量モデル（約25 MB）です。測量や正式数量の算出には使用しません。</p>
+  </main>
+</body>
+</html>
